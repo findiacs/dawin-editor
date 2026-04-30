@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "assets": "pwa-assets-generator",
     "build:desktop": "npm run build && electron-builder",
-    "build:desktop:win": "npm run build && electron-builder --win"
+    "build:desktop:win": "npm run build && electron-builder --win",
+    "test": "node --experimental-strip-types --test 'src/**/*.test.ts'"
   },
   "dependencies": {
     "@floating-ui/react": "^0.27.17",
