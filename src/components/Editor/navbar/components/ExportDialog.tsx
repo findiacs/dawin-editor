@@ -65,28 +65,14 @@ const ExportDialog = ({
     };
   }, [isOpen]);
 
-  // always fetch the latest title from IndexedDB right before download.
+  // handleDownload uses the pre-fetched documentTitle.
   const handleDownload = async () => {
     if (!content) {
       toast.error("لا يوجد محتوى للتحميل.");
       return;
     }
 
-    let titleToUse = documentTitle || DEFAULT_TITLE;
-
-    try {
-      if (typeof window !== "undefined" && db?.blogs) {
-        const blog = await db.blogs.orderBy("id").last();
-        if (blog?.title) {
-          titleToUse = blog.title;
-          setDocumentTitle(blog.title); // update state for next time
-        }
-      }
-    } catch (err) {
-      console.warn("Failed to read title from IndexedDB at download time:", err);
-      // fallback to whatever we already have in state
-    }
-
+    const titleToUse = documentTitle || DEFAULT_TITLE;
     const safeTitle = sanitizeFileName(titleToUse);
     const ext = contentType === "HTML" ? "html" : "md";
     const mimeType = contentType === "HTML" ? "text/html" : "text/markdown";
