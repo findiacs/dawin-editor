@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import fs from 'node:fs/promises'
+import { isValidPath } from './utils'
 
 // Use createRequire to import commonjs modules if needed
 const require = createRequire(import.meta.url)
@@ -82,6 +83,9 @@ ipcMain.handle('show-save-dialog', async (_event: any, options: any) => {
 });
 
 ipcMain.handle('read-file', async (_event: any, filePath: string) => {
+  if (!isValidPath(filePath)) {
+    return { success: false, error: 'Invalid or unauthorized file path' };
+  }
   try {
     const content = await fs.readFile(filePath, 'utf-8');
     return { success: true, content };
@@ -91,6 +95,9 @@ ipcMain.handle('read-file', async (_event: any, filePath: string) => {
 });
 
 ipcMain.handle('write-file', async (_event: any, filePath: string, content: string) => {
+  if (!isValidPath(filePath)) {
+    return { success: false, error: 'Invalid or unauthorized file path' };
+  }
   try {
     await fs.writeFile(filePath, content, 'utf-8');
     return { success: true };
