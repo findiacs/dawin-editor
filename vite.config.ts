@@ -3,11 +3,35 @@ import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import electron from "vite-plugin-electron";
+import renderer from "vite-plugin-electron-renderer";
 
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    electron([
+      {
+        entry: "electron/main.ts",
+        vite: {
+          build: {
+            outDir: "dist-electron",
+          },
+        },
+      },
+      {
+        entry: "electron/preload.ts",
+        onstart(options: any) {
+          options.reload();
+        },
+        vite: {
+          build: {
+            outDir: "dist-electron",
+          },
+        },
+      },
+    ]),
+    renderer(),
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["**/*"],
@@ -17,8 +41,6 @@ export default defineConfig({
           "**/*.{js,css,html,ico,png,svg,webp,woff,woff2,ttf,otf}",
         ],
 
-        // skipWaiting: true,
-        // clientsClaim: true,
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -51,7 +73,6 @@ export default defineConfig({
           {
             action: "/openFile",
             accept: {
-              // Markdown common MIME/type + extensions
               "text/markdown": [".md", ".markdown"],
               "text/x-markdown": [".md", ".markdown"],
               "text/plain": [".txt"],
@@ -110,4 +131,7 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    emptyOutDir: false,
+  }
 });
